@@ -75,7 +75,14 @@ void depthRange(F nearZ,F farZ){
  }
  depthNear=nearZ;depthFar=farZ;
 }
-vector<float> depth; vector<unsigned char> rgb;
+#ifdef ADAMATOR_RGB48
+using Channel=uint16_t;
+Channel channel(F x){return Channel(clamp(x,0.,255.)*257.+.5);}
+#else
+using Channel=uint8_t;
+Channel channel(F x){return Channel(clamp(x,0.,255.));}
+#endif
+vector<float> depth; vector<Channel> rgb;
 V tf(V p){p=p-cam;return {R.dot(p),U.dot(p),D.dot(p)};}
 V project(V a){return {W*.5+foc*a.x/a.z,H*.5-foc*a.y/a.z,1./a.z};}
 V sun=V{.7,.5,.94}.norm();
@@ -86,7 +93,7 @@ void raster(V p,V q,V r,V col){
  if(x0>x1||y0>y1)return;
  V m=B-A,n=C-A;F det=m.x*n.y-m.y*n.x;if(abs(det)<.00001)return;
  F dx=n.y/det,ex=-m.y/det,dy=-n.x/det,ey=m.x/det;
- unsigned char c[]={uint8_t(clamp(col.x,0.,255.)),uint8_t(clamp(col.y,0.,255.)),uint8_t(clamp(col.z,0.,255.))};
+ Channel c[]={channel(col.x),channel(col.y),channel(col.z)};
  for(int y=y0;y<=y1;y++){
   F v=(x0+.5-A.x)*dx+(y+.5-A.y)*dy,w=(x0+.5-A.x)*ex+(y+.5-A.y)*ey;
   int j=y*W+x0;
@@ -97,11 +104,14 @@ void raster(V p,V q,V r,V col){
  }
 }
 bool (*lightRegion)(V)=[](V){return true;};
+// Optional imported mesh pass shares the original depth and color buffers.
+void (*importedPass)()=nullptr;
+void (*finishPass)()=nullptr;
 void render(){
  R=D.cross(abs(D.z)>.999999?Y:Z).norm();U=R.cross(D).norm();
  depth.assign(W*H,0);rgb.resize(W*H*(depthPass?1:3));
  if(!depthPass)
- for(int y=0;y<H;y++){V sky=mix({123,186,221},{255,240,207},sat(y*1.7/H));for(int x=0;x<W;x++){int k=(y*W+x)*3;rgb[k]=sky.x;rgb[k+1]=sky.y;rgb[k+2]=sky.z;}}
+ for(int y=0;y<H;y++){V sky=mix({123,186,221},{255,240,207},sat(y*1.7/H));for(int x=0;x<W;x++){int k=(y*W+x)*3;rgb[k]=channel(sky.x);rgb[k+1]=channel(sky.y);rgb[k+2]=channel(sky.z);}}
  for(auto &f:faces){
   V a=tf(f.a),b=tf(f.b),c=tf(f.c);
   if(max({a.z,b.z,c.z})<.05)continue;
@@ -125,6 +135,8 @@ void render(){
   }
   for(int i=2;i<count;i++)raster(verts[0],verts[i-1],verts[i],col);
  }
+ if(importedPass)importedPass();
+ if(!depthPass && finishPass)finishPass();
  if(depthPass){
   // Shift reciprocal depth to give mid-distance silhouettes more contrast.
   // For q=1/Z, map (q-1/far)/(1+shift*q) to [0,255] at far/near.
@@ -160,12 +172,12 @@ int main(int argc,char**argv){
  const int first=atoi(argv[2]),end=atoi(argv[3]);
  if(W<32||W>8192||W%32||first<0||end<=first)return 2;
  for(frame=first;frame<end;frame++){
-  t=frame/24.;faces.clear();obj=T{};flash=shake=0;seed=85;
+  t=frame*1001./24000.;faces.clear();obj=T{};flash=shake=0;seed=85;
   depthRange(.5,50.);
   stage();camera();
   if(argc==7)depthRange(atof(argv[5]),atof(argv[6]));
   render();
-  if(fwrite(rgb.data(),1,rgb.size(),stdout)!=rgb.size())return 1;
+  if(fwrite(rgb.data(),sizeof(Channel),rgb.size(),stdout)!=rgb.size())return 1;
  }
  return fflush(stdout)==0?0:1;
 }

@@ -11,7 +11,7 @@ Run these commands from the repository root on macOS or Linux.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install Pillow
+python3 -m pip install Pillow numpy
 mkdir -p renders
 python3 assets/hall/render.py 'renders/hall-{frame}.png' --width 960 --still 0 54 110 191
 ```
@@ -23,7 +23,7 @@ python3 assets/hall/render.py renders/move.mp4 --width 960 --start 48 --frames 2
 python3 assets/hall/render.py renders/hall-4k.mp4 --width 3840
 ```
 
-Videos are silent H.264 at 24 fps. Use a new filename for each take. Set `ADAMATOR_THREADS` to limit the hall renderer's CPU usage.
+The current renderer writes silent 23.976 fps video (24000/1001). Choose .mov for Apple ProRes 422 HQ or .mp4 for H.264. Use a new filename for each take. Set `ADAMATOR_THREADS` to limit the hall renderer's CPU usage.
 
 ## Edit a shot
 
@@ -41,3 +41,21 @@ bash scripts/render.sh assets/bentley.cpp renders/depth.mp4 8 draft 0 depth
 Open this folder in your coding agent and ask it to follow [SKILL.md](SKILL.md). For example, “Keep the hall lighting and try three different camera heights. Show me frame 54 from each before rendering the full shot.”
 
 The source includes Barlow Condensed and DM Sans with their respective [Barlow](assets/hall/barlow-condensed-OFL.txt) and [DM Sans](assets/hall/dm-sans-OFL.txt) font licenses.
+
+## Character library
+
+| Cast | Rest model | Turnaround | Editable construction |
+|---|---|---|---|
+| SMS 001 · Mark Mireles | [Officer v02](assets/officer-base.glb) | [Sheet](characters/Mark-Character-Sheet-V02.png) | [Build](characters/SMS-001/model.py) |
+| SMS 002 · The suspect | [Red bandana v01](assets/suspect-base.glb) | [Sheet](characters/SMS-002-Character-Sheet-V01.png) | [Build](characters/SMS-002/build.py) |
+
+The animated [officer portrait](characters/Mark-Officer-V02.glb) includes the head turn. The first [officer](characters/Officer.glb) remains available. Model build scripts use Blender 4.3.2. Run them in a fresh copy of the corresponding character folder with its textures. The original GLBs are self-contained.
+
+See [character import and sheet instructions](references/characters.md). Use a still or a three-frame strip for composition review before exporting video. Sheet generation uses Inkscape.
+
+## Earlier projects
+
+- [Arrest scene](scenes/arrest) with its original procedural characters and renderer
+- [First chart](scenes/chart-original) and [early hall](scenes/hall-original) with their own rendering settings
+
+The current tool lives at the root. The scripts in the earlier projects preserve the formats and timing of the original exports.

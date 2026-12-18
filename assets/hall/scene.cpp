@@ -264,7 +264,14 @@ void render(){
     rgb.assign(W*H,0);
     parallelRows(geometry);
     Layer frameRGB(W,H);
-    vector<unsigned char> out(W*H*3);
+#ifdef ADAMATOR_RGB48
+    using Channel=uint16_t;
+    constexpr float scale=257.f;
+#else
+    using Channel=uint8_t;
+    constexpr float scale=1.f;
+#endif
+    vector<Channel> out(W*H*3);
     const F focus=-(cam-V{6.3*(1-ease(.5,4.7)),0,3.4}).dot(D);
     const F iris=1-ease(0,4.7);
     parallelRows([&](int first, int last){
@@ -339,12 +346,12 @@ void render(){
             float grain=noiseHash(x+y*3259,frame)*4;
             auto encode=[&](float channel){
                 if(channel>202)channel=255-2809/(channel-149);
-                return (unsigned char)clamp(channel+grain+.5f,0.f,255.f);
+                return Channel(clamp((channel+grain)*scale+.5f,0.f,255.f*scale));
             };
             out[k*3]=encode(p.r);out[k*3+1]=encode(p.g);out[k*3+2]=encode(p.b);
         }
     });
-    fwrite(out.data(),1,out.size(),stdout);
+    if(fwrite(out.data(),sizeof(Channel),out.size(),stdout)!=out.size())exit(2);
 }
 int main(int argc,char**argv){
     if(argc!=4)return 1;
@@ -352,7 +359,7 @@ int main(int argc,char**argv){
     if(W<320||W>7680||W%32)return 1;
     stage();
     for(frame=atoi(argv[2]);frame<atoi(argv[3]);frame++){
-        t=frame/24.;camera();
+        t=frame*1001./24000.;camera();
         for(int i=0;i<30;i++)for(F z:{0.,rate[i]*.01}){
             V point=project(tf({mark(i),-.40,z}));
             fprintf(stderr,"%.3f %.3f ",point.x,point.y);
