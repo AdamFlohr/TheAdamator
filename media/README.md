@@ -1,0 +1,1 @@
+Media snapshots are kept separately to keep the working branch small. Run `python3 media/restore.py` in a checkout of this branch to assemble the seven original exports in `renders/`. The script validates every file against its SHA-256 digest and leaves existing files untouched.
