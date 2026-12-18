@@ -59,3 +59,11 @@ See [character import and sheet instructions](references/characters.md). Use a s
 - [First chart](scenes/chart-original) and [early hall](scenes/hall-original) with their own rendering settings
 
 The current tool lives at the root. The scripts in the earlier projects preserve the formats and timing of the original exports.
+
+## Hip escape
+
+Open the [packed Blender scene](scenes/hip-escape/SMS-Hip-Escape.blend) or view the [six-frame camera review](scenes/hip-escape/SMS-Hip-Escape-Review.png). The [shot notes and rebuild instructions](scenes/hip-escape/README.md) describe the cameras and 192-frame performance.
+
+## Export archive
+
+The [media-2026-12-17 branch](https://github.com/AdamFlohr/TheAdamator/tree/media-2026-12-17/media) contains the seven earlier exports including the original arrest ProRes master. Download that branch separately and run `python3 media/restore.py` in its root to reassemble the files. Each is checked against its original SHA-256 digest. The main branch holds the editable work. The book scans, personal photographs and unrelated project files are excluded.
