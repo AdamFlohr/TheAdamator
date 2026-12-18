@@ -1,0 +1,14 @@
+interface:
+  display_name: The Adamator
+  short_description: Animate cinematic 3D charts, characters and camera moves
+  default_prompt: Use $the-adamator to stage a cinematic 3D shot and check the framing
+    before rendering in 4K.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -1,0 +1,9 @@
+/renders/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.mp4
+*.mov
+.env
+.env.*
